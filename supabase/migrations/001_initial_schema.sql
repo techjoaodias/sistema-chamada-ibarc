@@ -100,6 +100,14 @@ alter table public.members enable row level security;
 alter table public.cell_meetings enable row level security;
 alter table public.attendance_records enable row level security;
 
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.cells,
+  public.members,
+  public.cell_meetings,
+  public.attendance_records
+to authenticated;
+
 drop policy if exists "Lideres autenticados gerenciam celulas" on public.cells;
 create policy "Lideres autenticados gerenciam celulas"
   on public.cells
