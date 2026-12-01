@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Database, Plus, ShieldAlert } from 'lucide-react';
-import { isSupabaseConfigured, supabase } from './lib/supabase';
+import { isSupabaseConfigured, supabase, LOGO_URL } from './lib/supabase';
 import {
   addMembersBulk,
   adminUsers,
@@ -311,7 +311,7 @@ export default function App() {
           ) : !selectedCell ? (
             <div className="bg-white rounded-3xl border border-[#E7DDCD] p-10 sm:p-14 text-center max-w-xl mx-auto mt-6 shadow-xs">
               <img
-                src="/logo.png"
+                src={LOGO_URL}
                 alt="Logo"
                 className="w-20 h-20 mx-auto rounded-2xl object-contain bg-[#FAF7F2] border border-[#E7DDCD] p-1 mb-4"
               />

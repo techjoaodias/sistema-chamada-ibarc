@@ -39,7 +39,7 @@ Aplicativo web responsivo (otimizado para **computadores** e **celulares**) em t
    where email = 'seu-email@exemplo.com';
    ```
 
-6. **Edge Function `admin-users`** (criar/excluir usuários, redefinir senha, trocar e-mail, ativar/desativar): em **Edge Functions → Deploy a new function → Via Editor**, use o nome `admin-users` e cole [`supabase/functions/admin-users/index.ts`](supabase/functions/admin-users/index.ts). Pela CLI: `supabase functions deploy admin-users`. A chave `service_role` fica só no servidor da função, nunca no front-end.
+6. **Edge Function `admin-users`** (criar/excluir usuários, redefinir senha, trocar e-mail, ativar/desativar): em **Edge Functions → Deploy a new function → Via Editor**, use o nome `admin-users` e cole [`supabase/functions/admin-users/index.ts`](supabase/functions/admin-users/index.ts). Deixe **Verify JWT** desligado (a função valida o login por conta própria e só aceita super admin). Pela CLI: `supabase functions deploy admin-users --no-verify-jwt`. A chave `service_role` fica só no servidor da função, nunca no front-end.
 7. **Project Settings → API**: copie a **Project URL** e a chave pública **anon / publishable** para um `.env` criado a partir de `.env.example`:
 
 ```env
@@ -48,6 +48,16 @@ VITE_SUPABASE_ANON_KEY=sua-chave-anon-publica
 ```
 
 Depois, no app, abra **Equipe & Acessos**, crie coordenadores, supervisores e líderes (com senha inicial) e, em **Configurar** de cada célula, escolha o usuário responsável.
+
+## Publicação (GitHub Pages)
+
+O workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) roda os testes, gera o build e publica em **https://techjoaodias.github.io/sistema-chamada-ibarc/** a cada push na `main`.
+
+Configuração (uma vez só):
+
+1. **Settings → Pages → Build and deployment → Source:** `GitHub Actions`.
+2. **Settings → Secrets and variables → Actions → aba Variables:** crie `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (chave pública *anon/publishable*; nunca a `service_role`).
+3. No Supabase, **Authentication → URL Configuration:** Site URL = `https://techjoaodias.github.io/sistema-chamada-ibarc/` e a mesma URL em **Redirect URLs**.
 
 ## Executando localmente
 

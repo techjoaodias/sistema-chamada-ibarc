@@ -18,3 +18,6 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
       },
     })
   : null;
+
+/** Caminho do logo respeitando o subcaminho do GitHub Pages (base './'). */
+export const LOGO_URL = `${import.meta.env.BASE_URL}logo.png`;

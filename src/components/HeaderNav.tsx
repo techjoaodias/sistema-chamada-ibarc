@@ -11,7 +11,7 @@ import {
   UserCircle2,
 } from 'lucide-react';
 import type { CellGroup } from '../types/attendance';
-import { isSupabaseConfigured } from '../lib/supabase';
+import { isSupabaseConfigured, LOGO_URL } from '../lib/supabase';
 
 export type AppTab = 'rollcall' | 'thermometer' | 'members' | 'calendar' | 'team';
 
@@ -71,7 +71,7 @@ export function HeaderAndSidebar({
         <div className="px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
-              src="/logo.png"
+              src={LOGO_URL}
               alt="Logo"
               className="w-9 h-9 rounded-xl object-contain bg-white border border-[#E7DDCD] p-0.5 shrink-0"
             />
@@ -155,7 +155,7 @@ export function HeaderAndSidebar({
       <aside className="no-print hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r border-[#E7DDCD] z-30">
         <div className="p-6 border-b border-[#EFE7D9] flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-2xl bg-[#FAF7F2] border border-[#E7DDCD] p-1 flex items-center justify-center shrink-0">
-            <img src="/logo.png" alt="Logo" className="w-full h-full object-contain rounded-xl" />
+            <img src={LOGO_URL} alt="Logo" className="w-full h-full object-contain rounded-xl" />
           </div>
           <div>
             <h1 className="font-display text-2xl font-bold text-[#1E3A2F] leading-none">

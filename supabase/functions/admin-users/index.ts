@@ -13,7 +13,11 @@
 //
 // Deploy: Supabase Dashboard -> Edge Functions -> Deploy a new function ->
 // "Via Editor", nome "admin-users", cole este arquivo. (Ou: supabase functions
-// deploy admin-users). As variáveis SUPABASE_* já existem no ambiente.
+// deploy admin-users --no-verify-jwt). As variáveis SUPABASE_* já existem.
+//
+// "Verify JWT" pode ficar DESLIGADO: o token do usuário é validado aqui dentro
+// no servidor de Auth (funciona com as chaves novas sb_publishable/sb_secret e
+// com as legadas), e só super_admin ativo passa.
 // ============================================================================
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -44,24 +48,37 @@ function isUuid(v: unknown): v is string {
   return typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v);
 }
 
+/** Chave secreta nova (SUPABASE_SECRET_KEYS, JSON) ou a service_role legada. */
+function getSecretKey(): string | undefined {
+  const raw = Deno.env.get('SUPABASE_SECRET_KEYS');
+  if (raw) {
+    try {
+      const keys = JSON.parse(raw) as Record<string, string>;
+      const first = keys.default ?? Object.values(keys)[0];
+      if (first) return first;
+    } catch {
+      /* formato inesperado: cai na legada */
+    }
+  }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? undefined;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Método não permitido.' }, 405);
 
   const url = Deno.env.get('SUPABASE_URL')!;
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-
-  const authHeader = req.headers.get('Authorization') ?? '';
-  const userClient = createClient(url, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
-  const { data: userData, error: userErr } = await userClient.auth.getUser();
-  if (userErr || !userData?.user) return json({ error: 'Não autenticado.' }, 401);
+  const serviceKey = getSecretKey();
+  if (!serviceKey) return json({ error: 'Chave secreta do projeto indisponível.' }, 500);
 
   const admin = createClient(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+  if (!token) return json({ error: 'Não autenticado.' }, 401);
+  const { data: userData, error: userErr } = await admin.auth.getUser(token);
+  if (userErr || !userData?.user) return json({ error: 'Não autenticado.' }, 401);
 
   const callerId = userData.user.id;
   const { data: caller } = await admin

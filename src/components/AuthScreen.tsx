@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Lock, Mail, Sparkles, ArrowRight, Eye, EyeOff } from 'lucide-react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { supabase, isSupabaseConfigured, LOGO_URL } from '../lib/supabase';
 
 interface AuthScreenProps {
   onEnterDemo: () => void;
@@ -71,7 +71,7 @@ export function AuthScreen({ onEnterDemo, recovery = false, onRecoveryDone }: Au
           <div className="flex flex-col items-center text-center mb-7">
             <div className="w-24 h-24 rounded-2xl bg-[#FAF7F2] border border-[#E7DDCD] p-1.5 shadow-sm mb-4 flex items-center justify-center overflow-hidden">
               <img
-                src="/logo.png"
+                src={LOGO_URL}
                 alt="Logo"
                 className="w-full h-full object-contain rounded-xl"
               />
