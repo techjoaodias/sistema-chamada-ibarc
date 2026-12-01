@@ -18,7 +18,12 @@ import type {
   CellMeeting,
   CellMember,
 } from '../types/attendance';
-import { formatDateBR, formatDateLongBR, getTodayIso } from '../lib/attendanceMath';
+import {
+  formatDateBR,
+  formatDateLongBR,
+  getTodayIso,
+  isMemberExpectedAt,
+} from '../lib/attendanceMath';
 
 interface RollCallViewProps {
   cell: CellGroup;
@@ -53,7 +58,7 @@ export function RollCallView({
   onGoToMembers,
 }: RollCallViewProps) {
   const today = getTodayIso();
-  const activeMembers = useMemo(
+  const currentMembers = useMemo(
     () =>
       members
         .filter((m) => m.active)
@@ -82,6 +87,15 @@ export function RollCallView({
     return availableMeetings[0];
   }, [availableMeetings, selectedMeetingId, today]);
 
+  // Na chamada de uma data, so aparece quem ja era membro naquela data
+  const activeMembers = useMemo(
+    () =>
+      activeMeeting
+        ? currentMembers.filter((m) => isMemberExpectedAt(m, activeMeeting.meeting_date))
+        : currentMembers,
+    [currentMembers, activeMeeting]
+  );
+
   const [draft, setDraft] = useState<Record<string, DraftEntry>>({});
   const [topic, setTopic] = useState('');
   const [search, setSearch] = useState('');
@@ -90,6 +104,7 @@ export function RollCallView({
   const [saving, setSaving] = useState(false);
   const [savedBanner, setSavedBanner] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!activeMeeting) return;
@@ -153,6 +168,7 @@ export function RollCallView({
   async function handleSave() {
     if (!activeMeeting || activeMembers.length === 0) return;
     setSaving(true);
+    setSaveError(null);
     try {
       const entries = activeMembers.map((m) => ({
         member_id: m.id,
@@ -162,6 +178,8 @@ export function RollCallView({
       await onSaveAttendance(activeMeeting.id, entries, topic.trim() || null);
       setDirty(false);
       setSavedBanner(true);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Erro ao salvar a chamada.');
     } finally {
       setSaving(false);
     }
@@ -210,7 +228,7 @@ export function RollCallView({
     );
   }
 
-  if (activeMembers.length === 0) {
+  if (currentMembers.length === 0) {
     return (
       <div className="bg-white rounded-3xl border border-[#E7DDCD] p-8 sm:p-12 text-center max-w-xl mx-auto mt-4">
         <h2 className="text-2xl font-bold text-[#1E3A2F]">Célula sem membros cadastrados</h2>
@@ -379,6 +397,12 @@ export function RollCallView({
           ))}
         </div>
       </div>
+
+      {saveError && (
+        <div className="rounded-2xl bg-[#FCEAE8] border border-[#F2C4BE] px-4 py-3 text-sm font-medium text-[#9B3A32]">
+          {saveError} Suas marcações continuam na tela — tente salvar de novo.
+        </div>
+      )}
 
       {savedBanner && (
         <div className="rounded-2xl bg-[#E6F2EA] border border-[#C3E0CC] px-4 py-3 text-sm font-medium text-[#1F5E3B]">

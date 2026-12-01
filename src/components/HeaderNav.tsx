@@ -7,11 +7,13 @@ import {
   Settings2,
   LogOut,
   RotateCcw,
+  Network,
+  UserCircle2,
 } from 'lucide-react';
 import type { CellGroup } from '../types/attendance';
 import { isSupabaseConfigured } from '../lib/supabase';
 
-export type AppTab = 'rollcall' | 'thermometer' | 'members' | 'calendar';
+export type AppTab = 'rollcall' | 'thermometer' | 'members' | 'calendar' | 'team';
 
 interface NavigationProps {
   activeTab: AppTab;
@@ -22,6 +24,13 @@ interface NavigationProps {
   onNewCell: () => void;
   onEditCell: () => void;
   userEmail: string | null;
+  userName: string | null;
+  roleLabel: string | null;
+  /** Só o super admin cria células. */
+  canCreateCell: boolean;
+  /** Super admin, coordenadores e supervisores veem a aba Equipe. */
+  showTeamTab: boolean;
+  onOpenProfile: () => void;
   onSignOut: () => void;
   onResetDemo?: () => void;
 }
@@ -33,6 +42,8 @@ const NAV_ITEMS: Array<{ id: AppTab; label: string; shortLabel: string; icon: ty
   { id: 'calendar', label: 'Dias de Reunião', shortLabel: 'Reuniões', icon: CalendarDays },
 ];
 
+const TEAM_ITEM = { id: 'team' as AppTab, label: 'Equipe & Acessos', shortLabel: 'Equipe', icon: Network };
+
 export function HeaderAndSidebar({
   activeTab,
   onSelectTab,
@@ -42,10 +53,16 @@ export function HeaderAndSidebar({
   onNewCell,
   onEditCell,
   userEmail,
+  userName,
+  roleLabel,
+  canCreateCell,
+  showTeamTab,
+  onOpenProfile,
   onSignOut,
   onResetDemo,
 }: NavigationProps) {
   const selectedCell = cells.find((c) => c.id === selectedCellId) ?? null;
+  const navItems = showTeamTab ? [...NAV_ITEMS, TEAM_ITEM] : NAV_ITEMS;
 
   return (
     <>
@@ -71,14 +88,16 @@ export function HeaderAndSidebar({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onNewCell}
-              title="Nova célula"
-              className="p-2 rounded-xl bg-[#F8F1E2] border border-[#E6D3A8] text-[#8A6116] hover:bg-[#F2E5C7] cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
+            {canCreateCell && (
+              <button
+                type="button"
+                onClick={onNewCell}
+                title="Nova célula"
+                className="p-2 rounded-xl bg-[#F8F1E2] border border-[#E6D3A8] text-[#8A6116] hover:bg-[#F2E5C7] cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            )}
             {selectedCell && (
               <button
                 type="button"
@@ -89,6 +108,14 @@ export function HeaderAndSidebar({
                 <Settings2 className="w-4 h-4" />
               </button>
             )}
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              title="Meu perfil"
+              className="p-2 rounded-xl bg-white border border-[#E7DDCD] text-[#1E3A2F] hover:bg-[#F3ECE1] cursor-pointer"
+            >
+              <UserCircle2 className="w-4 h-4" />
+            </button>
             <button
               type="button"
               onClick={onSignOut}
@@ -144,14 +171,16 @@ export function HeaderAndSidebar({
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#8E8577]">
               Célula Ativa
             </span>
-            <button
-              type="button"
-              onClick={onNewCell}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#A77D2C] hover:text-[#8A6116] cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Nova
-            </button>
+            {canCreateCell && (
+              <button
+                type="button"
+                onClick={onNewCell}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#A77D2C] hover:text-[#8A6116] cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Nova
+              </button>
+            )}
           </div>
 
           {cells.length > 0 ? (
@@ -191,7 +220,7 @@ export function HeaderAndSidebar({
                 </div>
               )}
             </div>
-          ) : (
+          ) : canCreateCell ? (
             <button
               type="button"
               onClick={onNewCell}
@@ -199,12 +228,14 @@ export function HeaderAndSidebar({
             >
               + Cadastrar primeira célula
             </button>
+          ) : (
+            <p className="px-1 text-xs text-[#6C655A]">Nenhuma célula atribuída a você ainda.</p>
           )}
         </div>
 
         {/* Navigation Links */}
         <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -238,14 +269,19 @@ export function HeaderAndSidebar({
             </button>
           )}
           <div className="flex items-center justify-between gap-2 px-1">
-            <div className="min-w-0">
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              title="Meu perfil"
+              className="min-w-0 text-left rounded-lg hover:bg-white/80 px-1 py-0.5 -mx-1 cursor-pointer"
+            >
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8577]">
-                {isSupabaseConfigured ? 'Conectado ao Supabase' : 'Modo Demonstração'}
+                {roleLabel ?? (isSupabaseConfigured ? 'Conectado' : 'Modo Demonstração')}
               </p>
               <p className="text-xs text-[#1E3A2F] font-medium truncate">
-                {userEmail ?? 'Sessão local'}
+                {userName || userEmail || 'Sessão local'}
               </p>
-            </div>
+            </button>
             <button
               type="button"
               onClick={onSignOut}
@@ -260,8 +296,8 @@ export function HeaderAndSidebar({
 
       {/* Mobile Fixed Bottom Navigation */}
       <nav className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E7DDCD] px-2 pb-[env(safe-area-inset-bottom)]">
-        <div className="grid grid-cols-4 gap-1 py-1.5">
-          {NAV_ITEMS.map((item) => {
+        <div className={`grid ${navItems.length === 5 ? 'grid-cols-5' : 'grid-cols-4'} gap-1 py-1.5`}>
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (

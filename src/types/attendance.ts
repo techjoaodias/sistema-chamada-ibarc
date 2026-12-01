@@ -2,10 +2,38 @@ export type AttendanceStatus = 'present' | 'absent' | 'justified';
 
 export type MeetingStatus = 'scheduled' | 'completed' | 'cancelled';
 
+export type UserRole = 'super_admin' | 'coordinator' | 'supervisor' | 'leader';
+
+export const ROLE_LABELS: Record<UserRole, string> = {
+  super_admin: 'Super Admin',
+  coordinator: 'Coordenador(a)',
+  supervisor: 'Supervisor(a)',
+  leader: 'Líder',
+};
+
+export const ROLE_RANK: Record<UserRole, number> = {
+  leader: 1,
+  supervisor: 2,
+  coordinator: 3,
+  super_admin: 4,
+};
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  full_name: string;
+  phone: string | null;
+  role: UserRole;
+  manager_id: string | null;
+  active: boolean;
+  created_at: string;
+}
+
 export interface CellGroup {
   id: string;
   name: string;
   leader_name: string | null;
+  leader_id: string | null; // perfil do líder responsável (define quem enxerga a célula)
   host_location: string | null;
   description: string | null;
   min_attendance_pct: number;
@@ -24,6 +52,7 @@ export interface CellMember {
   email: string | null;
   notes: string | null;
   active: boolean;
+  joined_at: string; // YYYY-MM-DD - reuniões antes desta data não contam
   created_at: string;
 }
 

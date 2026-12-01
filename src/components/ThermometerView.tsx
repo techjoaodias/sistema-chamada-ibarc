@@ -79,6 +79,12 @@ export function ThermometerView({
     }
   }
 
+  // Aspas + neutraliza formulas (=, +, -, @) ao abrir no Excel
+  function csvText(value: string): string {
+    const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+
   function handleExportCsv() {
     const header = [
       'Membro',
@@ -92,7 +98,7 @@ export function ThermometerView({
     ];
 
     const lines = memberRows.map((row) => [
-      `"${row.member.full_name.replace(/"/g, '""')}"`,
+      csvText(row.member.full_name),
       row.presentCount,
       row.justifiedCount,
       row.absentCount,

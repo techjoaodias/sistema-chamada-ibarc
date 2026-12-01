@@ -91,8 +91,8 @@ create trigger trg_attendance_updated_at
 -- ============================================================================
 -- Row Level Security (RLS)
 -- ============================================================================
--- Líderes e supervisores autenticados via Supabase Auth podem gerenciar
--- células, membros, reuniões e chamadas.
+-- RLS ligado em todas as tabelas. Sem o 002, ninguém (exceto o backend)
+-- acessa nada: rode o 002 em seguida.
 -- ============================================================================
 
 alter table public.cells enable row level security;
@@ -108,34 +108,11 @@ grant select, insert, update, delete on
   public.attendance_records
 to authenticated;
 
+-- As políticas de acesso ficam no 002_roles_hierarchy_rls.sql (acesso por
+-- perímetro: líder -> supervisor -> coordenador -> super admin).
+-- As antigas, que liberavam tudo para qualquer usuário logado, são removidas
+-- aqui também, para o caso de este arquivo ser executado de novo.
 drop policy if exists "Lideres autenticados gerenciam celulas" on public.cells;
-create policy "Lideres autenticados gerenciam celulas"
-  on public.cells
-  for all
-  to authenticated
-  using (true)
-  with check (true);
-
 drop policy if exists "Lideres autenticados gerenciam membros" on public.members;
-create policy "Lideres autenticados gerenciam membros"
-  on public.members
-  for all
-  to authenticated
-  using (true)
-  with check (true);
-
 drop policy if exists "Lideres autenticados gerenciam reunioes" on public.cell_meetings;
-create policy "Lideres autenticados gerenciam reunioes"
-  on public.cell_meetings
-  for all
-  to authenticated
-  using (true)
-  with check (true);
-
 drop policy if exists "Lideres autenticados gerenciam presencas" on public.attendance_records;
-create policy "Lideres autenticados gerenciam presencas"
-  on public.attendance_records
-  for all
-  to authenticated
-  using (true)
-  with check (true);

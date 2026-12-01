@@ -25,6 +25,7 @@ import {
   computeMemberThermometer,
   formatDateBR,
   formatWhatsAppUrl,
+  getTodayIso,
 } from '../lib/attendanceMath';
 
 interface MembersViewProps {
@@ -33,11 +34,11 @@ interface MembersViewProps {
   meetings: CellMeeting[];
   records: AttendanceRecord[];
   onAddBulk: (
-    items: Array<{ full_name: string; phone?: string | null; notes?: string | null }>
+    items: Array<{ full_name: string; phone?: string | null; notes?: string | null; joined_at?: string | null }>
   ) => Promise<void>;
   onUpdateMember: (
     memberId: string,
-    patch: Partial<Pick<CellMember, 'full_name' | 'phone' | 'email' | 'notes' | 'active'>>
+    patch: Partial<Pick<CellMember, 'full_name' | 'phone' | 'email' | 'notes' | 'active' | 'joined_at'>>
   ) => Promise<void>;
   onDeleteMember: (memberId: string) => Promise<void>;
 }
@@ -61,6 +62,8 @@ export function MembersView({
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState('');
+  const [joinedAt, setJoinedAt] = useState(getTodayIso());
+  const [formError, setFormError] = useState<string | null>(null);
   const [bulkText, setBulkText] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -93,12 +96,16 @@ export function MembersView({
       setFullName(member.full_name);
       setPhone(member.phone ?? '');
       setNotes(member.notes ?? '');
+      setJoinedAt(member.joined_at ?? getTodayIso());
+      setFormError(null);
       setShowAddModal('single');
     } else {
       setEditingMember(null);
       setFullName('');
       setPhone('');
       setNotes('');
+      setJoinedAt(getTodayIso());
+      setFormError(null);
       setShowAddModal('single');
     }
   }
@@ -107,12 +114,14 @@ export function MembersView({
     e.preventDefault();
     if (!fullName.trim()) return;
     setSaving(true);
+    setFormError(null);
     try {
       if (editingMember) {
         await onUpdateMember(editingMember.id, {
           full_name: fullName.trim(),
           phone: phone.trim() || null,
           notes: notes.trim() || null,
+          joined_at: joinedAt || getTodayIso(),
         });
       } else {
         await onAddBulk([
@@ -120,11 +129,14 @@ export function MembersView({
             full_name: fullName.trim(),
             phone: phone.trim() || null,
             notes: notes.trim() || null,
+            joined_at: joinedAt || getTodayIso(),
           },
         ]);
       }
       setShowAddModal(null);
       setEditingMember(null);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Erro ao salvar membro.');
     } finally {
       setSaving(false);
     }
@@ -139,6 +151,7 @@ export function MembersView({
     if (lines.length === 0) return;
 
     setSaving(true);
+    setFormError(null);
     try {
       await onAddBulk(
         lines.map((line) => {
@@ -146,11 +159,14 @@ export function MembersView({
           return {
             full_name: namePart,
             phone: phonePart || null,
+            joined_at: joinedAt || getTodayIso(),
           };
         })
       );
       setBulkText('');
       setShowAddModal(null);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Erro ao importar membros.');
     } finally {
       setSaving(false);
     }
@@ -169,7 +185,11 @@ export function MembersView({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setShowAddModal('bulk')}
+            onClick={() => {
+              setFormError(null);
+              setJoinedAt(getTodayIso());
+              setShowAddModal('bulk');
+            }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DDCD] hover:border-[#C59B48] text-xs sm:text-sm font-semibold text-[#1E3A2F] cursor-pointer"
           >
             <ListPlus className="w-4 h-4 text-[#C59B48]" />
@@ -433,6 +453,28 @@ export function MembersView({
                 />
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6C655A] mb-1">
+                  Membro desde
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={joinedAt}
+                  onChange={(e) => setJoinedAt(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DDCD] text-base sm:text-sm text-[#1E3A2F]"
+                />
+                <p className="text-[11px] text-[#6C655A] mt-1">
+                  Reuniões antes desta data não contam como falta.
+                </p>
+              </div>
+
+              {formError && (
+                <div className="rounded-xl bg-[#FCEAE8] border border-[#F2C4BE] px-3.5 py-2.5 text-xs font-medium text-[#9B3A32]">
+                  {formError}
+                </div>
+              )}
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -482,6 +524,29 @@ export function MembersView({
                 placeholder={'Ana Paula Mendes\nCarlos Eduardo Souza; (11) 98888-1234\nMariana Costa'}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DDCD] text-sm text-[#1E3A2F] focus:outline-none focus:ring-2 focus:ring-[#C59B48]/40"
               />
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6C655A] mb-1">
+                  Membro desde
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={joinedAt}
+                  onChange={(e) => setJoinedAt(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E7DDCD] text-base sm:text-sm text-[#1E3A2F]"
+                />
+                <p className="text-[11px] text-[#6C655A] mt-1">
+                  Reuniões antes desta data não contam como falta.
+                </p>
+              </div>
+
+              {formError && (
+                <div className="rounded-xl bg-[#FCEAE8] border border-[#F2C4BE] px-3.5 py-2.5 text-xs font-medium text-[#9B3A32]">
+                  {formError}
+                </div>
+              )}
+
+
               <div className="flex justify-end gap-2">
                 <button
                   type="button"

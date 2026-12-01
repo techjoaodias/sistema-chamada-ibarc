@@ -89,6 +89,11 @@ export function generateMeetingDates(
   return results;
 }
 
+/** O membro ja fazia parte da celula nesta data? */
+export function isMemberExpectedAt(member: Pick<CellMember, 'joined_at'>, meetingDate: string): boolean {
+  return !member.joined_at || meetingDate >= member.joined_at;
+}
+
 export function getEffectiveCompletedMeetings(
   meetings: CellMeeting[],
   records: AttendanceRecord[]
@@ -107,10 +112,13 @@ export function computeMemberThermometer(
   records: AttendanceRecord[],
   minAttendancePct: number
 ): MemberThermometer {
-  const completedMeetings = getEffectiveCompletedMeetings(meetings, records);
+  const allCompleted = getEffectiveCompletedMeetings(meetings, records);
+  const allCompletedIds = new Set(allCompleted.map((m) => m.id));
+  // Reunioes anteriores a entrada do membro nao contam como falta
+  const completedMeetings = allCompleted.filter((m) => isMemberExpectedAt(member, m.meeting_date));
   const completedIds = new Set(completedMeetings.map((m) => m.id));
   const remainingMeetingsCount = meetings.filter(
-    (m) => m.status === 'scheduled' && !completedIds.has(m.id)
+    (m) => m.status === 'scheduled' && !allCompletedIds.has(m.id)
   ).length;
 
   const memberRecordsByMeeting = new Map<string, AttendanceRecord>();
@@ -237,15 +245,16 @@ export function computeCellSummary(
   const regularRatePct = evaluated.length > 0 ? (regularCount / evaluated.length) * 100 : null;
   const careRatePct = evaluated.length > 0 ? (belowCount / evaluated.length) * 100 : null;
 
-  const activeIds = new Set(activeMembers.map((m) => m.id));
   const meetingTrends: MeetingTrendPoint[] = completedMeetings.map((meeting) => {
+    const expected = activeMembers.filter((m) => isMemberExpectedAt(m, meeting.meeting_date));
+    const expectedIds = new Set(expected.map((m) => m.id));
     const meetRecords = records.filter(
-      (r) => r.meeting_id === meeting.id && activeIds.has(r.member_id)
+      (r) => r.meeting_id === meeting.id && expectedIds.has(r.member_id)
     );
     const presentCount = meetRecords.filter((r) => r.status === 'present').length;
     const justifiedCount = meetRecords.filter((r) => r.status === 'justified').length;
     const absentCount = meetRecords.filter((r) => r.status === 'absent').length;
-    const denominator = activeMembers.length || meetRecords.length;
+    const denominator = expected.length || meetRecords.length;
     const attendancePct =
       denominator > 0 ? ((presentCount + justifiedCount) / denominator) * 100 : 0;
 
