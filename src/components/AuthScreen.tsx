@@ -72,7 +72,7 @@ export function AuthScreen({ onEnterDemo }: AuthScreenProps) {
               />
             </div>
             <h1 className="text-3xl font-bold text-[#1E3A2F] tracking-tight">
-              Chamada de Células
+              IBaRC · Células
             </h1>
             <p className="text-sm text-[#6C655A] mt-1.5 max-w-xs">
               Presença semanal nas casas e termômetro pastoral para acompanhar cada membro.

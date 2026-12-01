@@ -60,7 +60,7 @@ export function HeaderAndSidebar({
             />
             <div className="min-w-0">
               <p className="font-display text-lg font-bold text-[#1E3A2F] leading-none truncate">
-                Células
+                IBaRC · Células
               </p>
               <p className="text-[11px] text-[#6C655A] truncate mt-0.5">
                 {selectedCell
@@ -132,9 +132,9 @@ export function HeaderAndSidebar({
           </div>
           <div>
             <h1 className="font-display text-2xl font-bold text-[#1E3A2F] leading-none">
-              Células
+              IBaRC
             </h1>
-            <p className="text-xs text-[#6C655A] mt-1">Chamada &amp; Cuidado Pastoral</p>
+            <p className="text-xs text-[#6C655A] mt-1">Células &amp; Cuidado Pastoral</p>
           </div>
         </div>
 
