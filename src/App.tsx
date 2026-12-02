@@ -197,7 +197,7 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center">
+      <div className="min-h-dvh bg-[#FAF7F2] flex items-center justify-center">
         <div className="text-sm font-semibold text-[#6C655A]">Carregando...</div>
       </div>
     );
@@ -219,7 +219,7 @@ export default function App() {
 
   if (!profileLoaded) {
     return (
-      <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center">
+      <div className="min-h-dvh bg-[#FAF7F2] flex items-center justify-center">
         <div className="text-sm font-semibold text-[#6C655A]">Carregando perfil...</div>
       </div>
     );
@@ -227,7 +227,7 @@ export default function App() {
 
   if (!hasAccess) {
     return (
-      <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center px-4">
+      <div className="min-h-dvh bg-[#FAF7F2] flex items-center justify-center px-4">
         <div className="bg-white rounded-3xl border border-[#E7DDCD] p-8 max-w-md text-center">
           <ShieldAlert className="w-10 h-10 text-[#C59B48] mx-auto mb-3" />
           <h2 className="text-2xl font-bold text-[#1E3A2F]">Acesso pendente</h2>
@@ -252,7 +252,7 @@ export default function App() {
   const currentTab: AppTab = activeTab === 'team' && !showTeamTab ? 'rollcall' : activeTab;
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#222B24]">
+    <div className="min-h-dvh bg-[#FAF7F2] text-[#222B24]">
       <HeaderAndSidebar
         activeTab={currentTab}
         onSelectTab={setActiveTab}

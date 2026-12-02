@@ -437,11 +437,11 @@ export function RollCallView({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 sm:gap-2">
+                <div className="flex items-center gap-1 sm:gap-2 min-w-0">
                   <button
                     type="button"
                     onClick={() => setMemberStatus(member.id, 'present')}
-                    className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    className={`min-w-0 flex-1 sm:flex-none inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2.5 whitespace-nowrap rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                       entry.status === 'present'
                         ? 'bg-[#2C6B47] text-white border-[#2C6B47] shadow-xs'
                         : 'bg-[#FAF7F2] text-[#5C554B] border-[#E7DDCD] hover:border-[#2C6B47]/50'
@@ -454,7 +454,7 @@ export function RollCallView({
                   <button
                     type="button"
                     onClick={() => setMemberStatus(member.id, 'justified')}
-                    className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    className={`min-w-0 flex-1 sm:flex-none inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2.5 whitespace-nowrap rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                       entry.status === 'justified'
                         ? 'bg-[#C59B48] text-white border-[#C59B48] shadow-xs'
                         : 'bg-[#FAF7F2] text-[#5C554B] border-[#E7DDCD] hover:border-[#C59B48]'
@@ -467,7 +467,7 @@ export function RollCallView({
                   <button
                     type="button"
                     onClick={() => setMemberStatus(member.id, 'absent')}
-                    className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    className={`min-w-0 flex-1 sm:flex-none inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2.5 whitespace-nowrap rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                       entry.status === 'absent'
                         ? 'bg-[#B94A40] text-white border-[#B94A40] shadow-xs'
                         : 'bg-[#FAF7F2] text-[#5C554B] border-[#E7DDCD] hover:border-[#B94A40]/50'
@@ -483,7 +483,7 @@ export function RollCallView({
                       setOpenNoteId((cur) => (cur === member.id ? null : member.id))
                     }
                     title="Adicionar observação"
-                    className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${
+                    className={`shrink-0 p-2.5 rounded-xl border transition-colors cursor-pointer ${
                       showNote
                         ? 'bg-[#F8F1E2] border-[#E6D3A8] text-[#8A6116]'
                         : 'bg-white border-[#E7DDCD] text-[#8E8577] hover:text-[#1E3A2F]'

@@ -54,7 +54,7 @@ export function ProfileModal({ profile, managerName, onClose, onSave, onChangePa
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1E3A2F]/35 backdrop-blur-xs p-0 sm:p-4">
-      <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] overscroll-contain pb-[env(safe-area-inset-bottom)] sm:pb-0 overflow-y-auto">
         <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-[#E7DDCD]">
           <div className="flex items-center gap-2.5">
             <UserCircle2 className="w-6 h-6 text-[#A77D2C]" />

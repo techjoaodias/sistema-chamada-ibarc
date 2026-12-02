@@ -50,3 +50,42 @@
     background: #ffffff !important;
   }
 }
+
+/* ===== Ajustes para celular (iPhone/Safari) ===== */
+
+/* Nada pode empurrar a página para os lados; touch-action evita o zoom por toque duplo */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+html {
+  touch-action: manipulation;
+}
+
+/* iPhone dá zoom ao focar campos com fonte menor que 16px.
+   Fora de @layer de propósito: assim vence as classes text-sm/text-xs do Tailwind. */
+@media (max-width: 1023px), (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Campos de data/hora no Safari têm largura mínima própria e vazam do grid */
+  input[type='date'],
+  input[type='time'] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.875rem;
+  }
+
+  input[type='date']::-webkit-date-and-time-value,
+  input[type='time']::-webkit-date-and-time-value {
+    text-align: left;
+  }
+}

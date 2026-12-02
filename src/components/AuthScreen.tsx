@@ -60,7 +60,7 @@ export function AuthScreen({ onEnterDemo, recovery = false, onRecoveryDone }: Au
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] flex flex-col justify-center items-center px-4 py-10 relative overflow-hidden">
+    <div className="min-h-dvh bg-[#FAF7F2] flex flex-col justify-center items-center px-4 py-10 relative overflow-hidden">
       <div
         className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[540px] h-[540px] rounded-full opacity-40 blur-3xl"
         style={{ background: 'radial-gradient(circle, #EEDCB3 0%, transparent 70%)' }}

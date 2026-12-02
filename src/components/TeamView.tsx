@@ -399,7 +399,7 @@ function UserFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1E3A2F]/35 backdrop-blur-xs p-0 sm:p-4">
-      <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] overscroll-contain pb-[env(safe-area-inset-bottom)] sm:pb-0 overflow-y-auto">
         <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-[#E7DDCD]">
           <h2 className="text-xl font-bold text-[#1E3A2F]">{user ? 'Editar usuário' : 'Novo usuário'}</h2>
           <button type="button" onClick={onClose} className="p-2 rounded-xl text-[#6C655A] hover:bg-[#F3ECE1] cursor-pointer">

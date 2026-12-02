@@ -398,7 +398,7 @@ export function MembersView({
       {/* Modal Adicionar / Editar Membro */}
       {showAddModal === 'single' && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1E3A2F]/35 backdrop-blur-xs p-0 sm:p-4">
-          <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+          <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[92dvh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl font-bold text-[#1E3A2F]">
                 {editingMember ? 'Editar Membro' : 'Cadastrar Membro'}
@@ -499,7 +499,7 @@ export function MembersView({
       {/* Modal Importacao em Lote */}
       {showAddModal === 'bulk' && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1E3A2F]/35 backdrop-blur-xs p-0 sm:p-4">
-          <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+          <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[92dvh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-bold text-[#1E3A2F]">Importar Membros em Lote</h3>
               <button
@@ -571,7 +571,7 @@ export function MembersView({
       {/* Modal Ficha Individual */}
       {detailThermo && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1E3A2F]/35 backdrop-blur-xs p-0 sm:p-4">
-          <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88dvh] overscroll-contain pb-[env(safe-area-inset-bottom)] sm:pb-0 flex flex-col overflow-hidden shadow-2xl">
             <div className="px-6 py-4 bg-white border-b border-[#E7DDCD] flex items-center justify-between">
               <div>
                 <h3 className="text-xl font-bold text-[#1E3A2F]">

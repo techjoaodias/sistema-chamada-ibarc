@@ -114,7 +114,7 @@ export function CellModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1E3A2F]/35 backdrop-blur-xs p-0 sm:p-4">
-      <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div className="bg-[#FAF7F2] border border-[#E7DDCD] w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] overscroll-contain pb-[env(safe-area-inset-bottom)] sm:pb-0 flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-[#E7DDCD]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#F8F1E2] border border-[#E6D3A8] flex items-center justify-center text-[#A77D2C]">
